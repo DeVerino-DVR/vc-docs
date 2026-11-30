@@ -41,7 +41,15 @@ Menu.Open(definition, handlers?) -> boolean, reason?
 
 Ouvre un menu. Renvoie `false, 'invalid_menu'` si `definition` n'est pas une table, `false, 'invalid_handlers'` si `handlers` n'est ni une table ni `nil`. La page valide ensuite la structure complète : si elle est invalide, le menu est fermé et le core journalise un avertissement `UI`. Le focus clavier est donné sans curseur souris.
 
-Rouvrir un menu avec la **même table** `handlers` remplace la définition sans appeler `onClose` : c'est ainsi qu'on change de page ou qu'on affiche des résultats de recherche. Ouvrir un menu avec d'autres `handlers` appelle d'abord `onClose` des précédents.
+Rouvrir un menu avec la **même table** `handlers` remplace la définition sans appeler `onClose` : c'est ainsi qu'on change de page ou qu'on affiche des résultats de recherche. Ouvrir un menu avec d'autres `handlers` appelle d'abord `onClose` des précédents, sans raison.
+
+### Se déplacer menu ouvert {#canmove}
+
+Sans réglage, le joueur **marche, court et tourne la caméra** pendant que le menu est ouvert : seules les touches du menu (flèches, Entrée, Espace, Retour arrière, Échap) sont retirées au jeu, et tout le clavier l'est pendant une saisie. Une définition peut porter `canMove = false` : le joueur reste figé, et tous les contrôles du jeu sont coupés tant que le menu est ouvert. Le créateur de personnage et la demande de confirmation du blueprint l'utilisent.
+
+```lua
+Menu.Open({ startPage = 'confirm', canMove = false, pages = pages }, handlers)
+```
 
 ### `Menu.Close` {#menu-close}
 
@@ -57,6 +65,14 @@ Menu.IsOpenWith(handlers) -> boolean
 ```
 
 `IsOpenWith` indique si le menu ouvert est celui de ces `handlers` : un module s'en sert avant de rafraîchir son menu sur un événement serveur.
+
+### `Menu.IsEditing` {#menu-isediting}
+
+```lua
+Menu.IsEditing() -> boolean
+```
+
+Un champ de saisie est en cours d'édition (callback NUI `menu:editing`). Un script qui lit le clavier du jeu pendant le menu l'ignore alors : le studio du créateur ne tourne pas la caméra pendant qu'on tape un nom, et la touche d'interaction des points ne part pas.
 
 ### `Menu.SetApplied` {#menu-setapplied}
 
@@ -100,24 +116,23 @@ Assemble une définition à partir d'une liste mêlant des pages et des listes d
 
 ### Rendre un menu
 
-Un module décrit son menu par une fonction `render(start, focus)` qui reconstruit toutes les pages depuis son état et appelle `Menu.Open` avec la même table `handlers` à chaque fois. Rouvrir sur la page courante avec le `focus` de l'entrée modifiée garde la ligne sous le curseur. C'est le motif de `vc_core/items/inventory/client/inventory.lua` :
+Un module décrit son menu par une fonction `render(start, focus)` qui reconstruit toutes les pages depuis son état et appelle `Menu.Open` avec la même table `handlers` à chaque fois. Rouvrir sur la page courante avec le `focus` de l'entrée modifiée garde la ligne sous le curseur. C'est le motif du menu staff, `vc_core/admin/staff/client/staff.lua` :
 
 ```lua
 local handlers <const> = {}
-local state <const> = { snapshot = nil, item = nil, quantity = 1 }
+local state <const> = { item = nil, amount = 1, job = nil, grade = 1 }
 
 local function render(start, focus)
-    local pages <const> = { mainPage() }
-    local item <const> = state.item and find(state.item)
-    if item then pages[#pages + 1] = itemPage(item) end
-    Menu.Open(Menu.Definition(start, pages, focus), handlers)
+    local pages <const> = { rootPage(), givePages(), characterPage(), worldPage() }
+    if state.item then pages[#pages + 1] = amountPage() end
+    Menu.Open(Menu.Definition(start or 'staff', pages, focus), handlers)
 end
 
-function handlers.onSelect(_, itemId, _, entryType)
-    if entryType == 'slider' then return end
-    CreateThread(function()
-        if itemId == 'use' and ViceCountry.Notify.Call('vc:items:use', state.item) and load() then render('item', 'use') end
-    end)
+function handlers.onChange(_, itemId, value)
+    if itemId == 'job' then
+        state.job, state.grade = value, 1
+        render('character', 'job')
+    end
 end
 ```
 
@@ -127,9 +142,12 @@ end
 | --- | --- | --- |
 | `onSelect` | `pageId, itemId, value, entryType` | Le joueur valide une entrée ou un choix de carrousel. Une saisie validée par Entrée arrive ici avec `entryType = 'input'`. |
 | `onChange` | `pageId, itemId, value, entryType` | Le joueur modifie une valeur : sélecteur, case, curseur ou saisie. |
-| `onClose` | — | Le menu se ferme ou est remplacé par un menu ouvert avec d'autres `handlers`. |
+| `onPage` | `pageId` | Une page s'affiche, à l'ouverture et à chaque navigation (callback NUI `menu:page`). Le créateur de personnage y place sa caméra. |
+| `onFocus` | `pageId, itemId` | Une ligne ou une vignette est mise en avant, à l'ouverture d'une page et à chaque déplacement (callback NUI `menu:focus`). Sert à prévisualiser sans valider : le créateur montre la teinte survolée, l'éditeur de blueprint la zone d'interaction d'un point. |
+| `onClose` | `reason` | Le menu se ferme. `reason` vaut `'user'` quand le joueur le ferme (Retour arrière ou Échap sur la première page) ; il est absent quand un script le ferme ou l'ouvre avec d'autres `handlers`. |
 
 - `entryType` vaut `button`, `select`, `input`, `checkbox`, `slider` ou `carousel`. Les entrées `submenu` naviguent dans la page sans appel ; les entrées `value` ne sont pas sélectionnables.
+- Un sous-menu ouvert depuis un autre y revient sur `onClose('user')` : le Blueprint et les Peds rouvrent ainsi le menu staff.
 - Une saisie émet son changement à la validation ou à la sortie du champ, pas à chaque caractère.
 - Les handlers tournent dans le callback NUI et sont protégés par `pcall` : un travail qui attend le serveur part dans son propre `CreateThread`.
 - Une sélection n'applique rien en jeu. Le serveur valide chaque action.
@@ -141,8 +159,9 @@ end
 | Champ | Type | Description |
 | --- | --- | --- |
 | `startPage` | `string` | `id` de la page affichée à l'ouverture. |
-| `pages` | `MenuPage[]` | De 1 à 30 pages, avec des `id` uniques. |
+| `pages` | `MenuPage[]` | De 1 à 64 pages, avec des `id` uniques. |
 | `focus` | `string` | `id` de l'entrée ou du choix sélectionné à l'ouverture, dans la page de départ. Ignoré s'il n'existe pas ou s'il est désactivé. |
+| `canMove` | `boolean` | `false` fige le joueur tant que le menu est ouvert. Voir [Se déplacer menu ouvert](#canmove). |
 
 ### `MenuPage`
 
@@ -155,7 +174,7 @@ end
 | `choices` | `MenuChoice[]` | Mode `carousel` : de 1 à 200 choix. |
 | `menu` | `string` | Page parente pour Retour arrière et Échap. Prioritaire sur `parent` et sur l'historique de navigation. |
 | `parent` | `string` | Ancien nom de `menu`, toujours accepté. |
-| `description` | `string` | Texte descriptif. |
+| `description` | `string` | Texte affiché en bas de la liste, quand la ligne sélectionnée n'a pas sa propre description. |
 | `applied` | `string` | Mode `carousel` : `id` du choix appliqué, affiché avec une coche. |
 
 Tous les `id` référencés par `startPage`, `menu`, `parent` et les entrées `submenu` doivent exister dans `pages`. Les boucles de pages parentes sont refusées.
@@ -167,7 +186,7 @@ Tous les `id` référencés par `startPage`, `menu`, `parent` et les entrées `s
 | `id` | `string` | Identifiant unique dans la page. |
 | `label` | `string` | Libellé. |
 | `type` | `string` | Voir [Types d'entrées](#types-d-entrees). `button` par défaut, ou `submenu` si `menu` est défini. |
-| `description` | `string` | Texte descriptif. |
+| `description` | `string` | Texte affiché en bas de la liste quand la ligne est sélectionnée, à la place de celui de la page. Les sauts de ligne sont conservés. |
 | `price` | `number` | Prix positif ou nul, affiché avec `$`. Un prix de 0 reste visible. |
 | `value` | `string` \| `number` \| `boolean` | Valeur. Sans prix, elle est affichée à droite. |
 | `disabled` | `boolean` | Entrée non sélectionnable. |
@@ -248,13 +267,13 @@ Les vignettes d'une page en mode `carousel` :
 | Élément | Limite |
 | --- | --- |
 | Textes (`id`, `label`, `title`, `description`…) | 1 à 500 caractères |
-| Pages | 1 à 30 |
+| Pages | 1 à 64 |
 | Entrées par page | 1 à 100 |
 | Choix par carrousel | 1 à 200 |
 | Options d'un sélecteur | 1 à 100 |
 | `placeholder` | 128 caractères |
 
-`Menu.Pages` respecte ces limites : 99 entrées plus « Page suivante » par page. Le menu des peds (`vc_core/admin/peds/client/peds.lua`) et l'éditeur de blueprint s'en servent.
+`Menu.Pages` respecte ces limites : 99 entrées plus « Page suivante » par page. Le menu des peds (`vc_core/admin/peds/client/peds.lua`), le menu des animations et l'éditeur de blueprint s'en servent.
 
 ## Contrôles
 
@@ -267,6 +286,8 @@ Les vignettes d'une page en mode `carousel` :
 | Échap / Retour arrière | Revenir à la page parente ou fermer le menu. |
 
 Pendant une saisie, Retour arrière efface du texte et Échap annule la modification. La souris ne survole ni ne sélectionne les éléments du menu. En jeu, le menu ne demande pas de curseur.
+
+Aucun menu n'affiche d'entrée « Retour » : Retour arrière revient à la page précédente. Les listes n'affichent pas de barre de défilement : la ligne sélectionnée reste visible. Fermer un menu par Échap n'ouvre pas le menu pause du jeu.
 
 ## Démonstration
 

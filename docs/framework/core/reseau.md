@@ -107,7 +107,7 @@ Les raisons renvoyées par les modules sont soit un code en snake_case connu du 
 Callback.AwaitClient(src, nom, timeoutMs?, ...) -> ok, ...
 ```
 
-Pose une question à un client et suspend le thread courant. Le délai par défaut est `callback.timeoutMs`. Raisons d'échec : `invalid_player`, `payload_limit`, `timeout`, `player_dropped`, `client_error`, `unknown_callback`. Le spawn, le changement de modèle et le mini-jeu de crochetage passent par là.
+Pose une question à un client et suspend le thread courant. Le délai par défaut est `callback.timeoutMs`. Raisons d'échec : `invalid_player`, `payload_limit`, `timeout`, `player_dropped`, `client_error`, `unknown_callback`, ou la raison renvoyée par le client. Le spawn, le changement de modèle, le mini-jeu de crochetage, les effets du [blueprint](/framework/blueprint/#effets) (barre de progression, confirmation, animation…) et les commandes staff (`vc:staff:effect`) passent par là.
 
 ### Client : `Callback.Await` et `Callback.Register` {#callback-await}
 

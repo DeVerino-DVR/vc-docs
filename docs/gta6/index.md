@@ -3,7 +3,8 @@
 ## État actuel
 
 - **GTA 6 est sorti sur console.** Aucune version PC n'est annoncée, et aucun runtime de script communautaire n'existe pour le jeu.
-- **Le framework est écrit pour GTA 6 dès maintenant.** Il suppose un runtime de type Cfx (événements, state bags, NUI, commandes, key mapping) et du Lua 5.4 standard. Les manifestes déclarent `game 'gta6'`, valeur à confirmer à la sortie PC.
+- **Le framework est écrit pour GTA 6 dès maintenant.** Il suppose un runtime de type Cfx (événements, state bags, NUI, commandes, key mapping) et du Lua 5.4 standard. Les manifestes déclarent `games { 'gta5', 'gta6' }`, valeur à confirmer à la sortie PC.
+- **En attendant, il tourne sur GTA 5.** Avec `vc_game gta6`, la couche GTA 6 de `game/` est chargée ; avec `vc_game gta5` (le défaut), la couche GTA 5 et les natives de FiveM. Tout le reste du framework est commun. Voir [Couche du jeu](/framework/game/) et [Serveur local](/guide/serveur-local).
 - **Les natives viennent des builds console.** Xbox 1.0.2.1 et PS5 01.002.001 ont les mêmes hashes. La mise à jour 1.0.2.2 du 23 novembre 2026 n'est pas encore cartographiée.
 - **Le cadre d'utilisation reste à préciser.** Les Mod Guidelines de Rockstar (septembre 2026) réservent le multijoueur moddé à leur Creator Platform. Les données reprises ici sont sous licence (CC BY 4.0, MIT) ; garder une copie locale des dépôts sources, ils peuvent disparaître.
 
@@ -29,6 +30,9 @@
 | `fade` | missing | — | Aucun `DO_SCREEN_FADE_*` identifié. |
 | `revive` | missing | — | Réanimation non testée. |
 | `session` | missing | — | Jeu console solo : pas de session réseau. |
+| `appearance`, `animation`, `vitals`, `waypoint`, `marker`, `vehicles` | missing | — | Créateur, animations, santé et armure, point GPS, checkpoints, véhicules du staff : disponibles sur GTA 5 seulement. |
+
+Sur GTA 6, le menu des animations ne s'ouvre pas, « Modifier mon personnage » et le sous-menu Marqueur n'apparaissent pas, et les actions du blueprint qui en dépendent échouent avec un message (« Soin impossible. », « Animation impossible. »…).
 
 « Confirmée » signifie observée en jeu par ScriptHook VI ou par les tests de l'explorateur ; « piste » signifie signature établie par analyse du code, sans test en jeu. La liste native par native est dans [Natives du framework](/gta6/natives).
 
@@ -63,7 +67,7 @@ Les deux partagent les hashes. Quand un nom diffère, la page [Natives du framew
 
 - **Le runtime de script sur PC** : quel environnement exécutera des ressources Lua, et proposera-t-il threads, événements, state bags et NUI comme Cfx.
 - **Les hashes de la version PC**, à comparer aux hashes console.
-- **Les manifestes** : `fx_version` et `game`.
+- **Les manifestes** : `fx_version` et la déclaration du jeu.
 - **Le modèle de Jason**, `player_story000_01`, très probable mais non vu en jeu.
 - **Les natives marquées « piste »**, à tester une par une.
 
@@ -73,6 +77,6 @@ Les deux partagent les hashes. Quand un nom diffère, la page [Natives du framew
 2. Régénérer `vc_core/game/natives.lua` depuis la NativeDB du build PC (`npm run natives`). Une native absente bloque le chargement avec son nom : la liste des manques est connue immédiatement.
 3. Remplacer `data/natives.json` de cette documentation par le dump PC : l'explorateur se met à jour seul.
 4. Tester chaque clé de `Game.Supports` et passer les pistes en `confirmed`.
-5. Adapter `fxmanifest.lua` de `vc_core` et de `vc_ui`.
+5. Adapter `fxmanifest.lua` de `vc_core` et de `vc_ui`, régler `vc_game gta6` et utiliser une base de données propre à GTA 6 : les positions enregistrées sur GTA 5 n'ont pas de sens sur l'autre carte.
 6. Vérifier les modèles de Lucia et de Jason, puis relever des coordonnées de Vice City pour les premiers points d'apparition.
 7. Tester le spawn de bout en bout, puis l'interface, les menus, le coffre et le crochetage.

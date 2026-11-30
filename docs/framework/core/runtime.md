@@ -16,7 +16,7 @@ module:OnStart(function()
 end)
 ```
 
-Le runtime GTA 6 PC n'existe pas encore : le framework suppose un runtime de type Cfx (threads, événements, state bags, NUI) et du Lua 5.4 standard, sans extension CfxLua.
+Le runtime GTA 6 PC n'existe pas encore : le framework suppose un runtime de type Cfx (threads, événements, state bags, NUI) et du Lua 5.4 standard, sans extension CfxLua. En attendant, il tourne aussi sur FiveM avec GTA 5 (voir [`Target`](#target)).
 
 ## `ViceCountry` {#vicecountry}
 
@@ -24,10 +24,30 @@ Le runtime GTA 6 PC n'existe pas encore : le framework suppose un runtime de typ
 | --- | --- |
 | `ViceCountry.Resource` | Nom de la ressource, lu au chargement. |
 | `ViceCountry.IsServer` | `true` côté serveur. |
-| `ViceCountry.Config` | Une table par domaine, remplie par `config/*.lua` (`Config.Spawn`, `Config.Net`…). |
-| `ViceCountry.Data` | Catalogues de `data/*.lua` : `Items`, `ItemCategories`, `Jobs`, `Weather`, `Areas`, et côté client `Peds`, `Vehicles`, `Weapons`, `Controls`. |
+| `ViceCountry.Config` | Une table par domaine, remplie par `config/*.lua` : `Core`, `Net`, `Permissions`, `Player`, `Character`, `Spawn`, `World`, `Inventory`, `Blueprint`, `Emotes`, `Progress`. |
+| `ViceCountry.Data` | Catalogues de `data/*.lua` : `Items`, `ItemCategories`, `Jobs`, `Weather`, `Areas`, `Gta5` (météos, peds et animations de GTA 5), et côté client `Peds`, `Vehicles`, `Weapons`, `Controls`. |
+| `ViceCountry.Target` | Le jeu choisi, voir [`Target`](#target). |
 
 Les fichiers de `config/` et de `data/` sont de simples tables, sans logique.
+
+## `Target` {#target}
+
+`core/lib/shared/target.lua` lit `Config.Core.game` dès le chargement et refuse toute valeur autre que `gta5` ou `gta6`. La valeur vient de la convar `vc_game`, `gta5` par défaut.
+
+```lua
+local Target <const> = ViceCountry.Target
+
+if Target.Is('gta5') then end
+local model <const> = Target.Pick({ gta5 = 'mp_f_freemode_01', gta6 = 'player_story000_00' })
+local weathers <const> = Target.Data('Weather')
+```
+
+| Membre | Rôle |
+| --- | --- |
+| `Target.game` | `'gta5'` ou `'gta6'`. |
+| `Target.Is(nom)` | Le jeu choisi est `nom`. |
+| `Target.Pick(valeur)` | Une table `{ gta5 = …, gta6 = … }` donne la valeur du jeu choisi ; toute autre valeur est renvoyée telle quelle. Les modèles des personnages et le point d'apparition par défaut s'écrivent ainsi. |
+| `Target.Data(nom)` | Sur GTA 5, `ViceCountry.Data.Gta5[nom]` s'il existe ; sinon `ViceCountry.Data[nom]`. |
 
 ## Modules {#modules}
 
@@ -38,7 +58,7 @@ ViceCountry.Module(nom, dépendances?) -> api, lifecycle
 ```
 
 - `nom` est en PascalCase et commence par une majuscule. La table `ViceCountry.<Nom>` est créée si elle n'existe pas, puis renvoyée : c'est l'API publique du module.
-- `dépendances` est une liste de noms de modules. Plusieurs fichiers peuvent déclarer le même module : leurs dépendances se cumulent (`Blueprint` est déclaré par six fichiers).
+- `dépendances` est une liste de noms de modules. Plusieurs fichiers peuvent déclarer le même module : leurs dépendances se cumulent (`Blueprint` est déclaré par cinq fichiers, partagés, serveur et client).
 - `lifecycle:OnStart(fn)` et `lifecycle:OnStop(fn)` enregistrent des étapes de démarrage et d'arrêt. Un module peut en avoir plusieurs.
 
 ### Ordre de démarrage
@@ -65,7 +85,7 @@ ViceCountry.OnReady(function(succeeded) end)
 
 ### Ordre du manifeste
 
-`fxmanifest.lua` liste chaque fichier explicitement, sans motif. Un fichier peut utiliser au chargement tout ce qui est listé avant lui : les `shared_scripts` (runtime, config, données, log, bibliothèques, scheduler, permissions, catalogue, champs blueprint) précèdent les scripts serveur et client, qui se terminent tous deux par `start.lua`.
+`fxmanifest.lua` liste les fichiers dans l'ordre ; seuls `config/*.lua` et `core/database/server/repositories/*.lua` passent par un motif. Un fichier peut utiliser au chargement tout ce qui est listé avant lui : les `shared_scripts` (runtime, config, données, log, bibliothèques dont `target.lua`, scheduler, permissions, catalogue, champs blueprint) précèdent les scripts serveur et client, qui se terminent tous deux par `start.lua`.
 
 ## `ViceCountry.Class` {#vicecountry-class}
 
@@ -96,7 +116,6 @@ Les messages sont formatés avec `string.format` quand des arguments suivent, et
 | `setr vc_debug_tags "Net,Spawn"` | Limite le debug à ces tags. Vide : tous les tags. |
 
 Utiliser `setr`, pas `set` : les convars sont lues des deux côtés, et seule une convar répliquée atteint le client.
-
 ## `Utils` {#utils}
 
 | Fonction | Rôle |
@@ -182,9 +201,9 @@ Une erreur dans une tâche est journalisée (`tâche <nom> : …`) sans arrêter
 | Fonction | Rôle |
 | --- | --- |
 | `Hash.Joaat(texte)` | Hash Jenkins 32 bits, en minuscules : armes, contrôles `INPUT_*`, météos. |
-| `Hash.Model(valeur)` | Clé de modèle 64 bits : un entier est renvoyé tel quel, une chaîne numérique est convertie, un nom est haché (MurmurHash3 x64, moitié basse, en minuscules) et mis en cache. |
+| `Hash.Model(valeur)` | Clé de modèle du jeu choisi : un entier est renvoyé tel quel, une chaîne numérique est convertie, un nom est haché en minuscules et mis en cache. Sur GTA 6, MurmurHash3 x64, moitié basse (64 bits) ; sur GTA 5, joaat signé, comme `GetHashKey`. |
 
-`Hash.Model('player_story000_00')` vaut `0x6B13B6B43F959856`, la clé de Lucia. La méthode est vérifiée sur 197 clés de véhicules relevées en jeu (voir [GTA 6](/gta6/)).
+`Hash.Model('player_story000_00')` vaut `0x6B13B6B43F959856` sur GTA 6, la clé de Lucia. La méthode est vérifiée sur 197 clés de véhicules relevées en jeu (voir [GTA 6](/gta6/)).
 
 ## `Grid` {#grid}
 

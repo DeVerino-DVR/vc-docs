@@ -59,6 +59,7 @@ export default defineConfig({
           items: [
             { text: 'Introduction', link: '/guide/' },
             { text: 'Installation', link: '/guide/installation' },
+            { text: 'Serveur local', link: '/guide/serveur-local' },
             { text: 'Architecture et conventions', link: '/guide/architecture' }
           ]
         }
@@ -70,17 +71,21 @@ export default defineConfig({
           items: [
             { text: 'Démarrage et modules', link: '/framework/core/runtime' },
             { text: 'Réseau et callbacks', link: '/framework/core/reseau' },
+            { text: 'Comptes et ID unique', link: '/framework/core/comptes' },
             { text: 'Comptes, personnages et joueurs', link: '/framework/core/joueur' },
+            { text: 'Base de données', link: '/framework/core/database' },
             { text: 'Spawn', link: '/framework/core/spawn' },
             { text: 'Monde', link: '/framework/core/monde' }
           ]
         },
-        { text: 'Jeu', items: [{ text: 'Couche GTA 6', link: '/framework/game/' }] },
+        { text: 'Jeu', items: [{ text: 'Couche du jeu : GTA 5 et GTA 6', link: '/framework/game/' }] },
         {
           text: 'Fonctionnalités',
           items: [
+            { text: 'Créateur de personnage', link: '/framework/personnage' },
             { text: 'Objets, inventaires et coffres', link: '/framework/items/' },
             { text: 'Blueprint', link: '/framework/blueprint/' },
+            { text: 'Animations', link: '/framework/animations' },
             { text: 'Staff et administration', link: '/framework/admin' }
           ]
         },

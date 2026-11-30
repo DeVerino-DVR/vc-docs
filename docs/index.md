@@ -5,7 +5,7 @@ title: Accueil
 hero:
   name: Framework vc
   text: Un framework complet pour GTA 6
-  tagline: "La documentation de Vice Country : guide, API du framework, explorateur de natives GTA 6 et données de référence."
+  tagline: "La documentation du framework de Vice Country, écrit pour GTA 6 et jouable dès maintenant sur GTA 5 : guide, API, explorateur de natives GTA 6 et données de référence."
   image:
     src: /img/wordmark.webp
     alt: Vice Country
@@ -22,11 +22,11 @@ hero:
 
 features:
   - title: Guide
-    details: Installer vc_core et vc_ui, comprendre le monolithe, ses modules et ses conventions.
+    details: Installer vc_core et vc_ui, lancer le serveur local sur GTA 5, comprendre le monolithe, ses modules et ses conventions.
     link: /guide/
     linkText: Lire le guide
   - title: API du framework
-    details: "Noyau, couche GTA 6, objets, blueprint et interface : signatures, événements et exemples Lua."
+    details: "Noyau, comptes, couches GTA 5 et GTA 6, inventaire, blueprint, animations et interface : signatures, événements et exemples Lua."
     link: /framework/
     linkText: Voir l'API
   - title: Blueprint

@@ -23,7 +23,7 @@ Chaque `Set` diffuse `vc:world:state` à tous les joueurs. Le même état est en
 local World <const> = ViceCountry.World
 
 World.SetClock(22, 30)
-World.SetWeather('THUNDERSTORM')
+World.SetWeather(ViceCountry.Target.Pick({ gta5 = 'THUNDER', gta6 = 'THUNDERSTORM' }))
 ```
 
 La condition blueprint `time.between` lit `World.GetClock()` : une plage peut passer minuit (`22 → 6`).
@@ -34,16 +34,16 @@ La condition blueprint `time.between` lit `World.GetClock()` : une plage peut pa
 | --- | --- |
 | `World.Sync()` | Demande l'état au serveur et l'applique. Appelé au démarrage puis toutes les `resyncMs` ms. |
 
-Le client applique un état reçu avec `Game.World` (voir [Couche GTA 6](/framework/game/)) :
+Le client applique un état reçu avec `Game.World` (voir [Couche du jeu](/framework/game/)) :
 
-| Donnée | Native | Condition |
-| --- | --- | --- |
-| Vitesse ou gel | `_SET_MILLISECONDS_PER_GAME_MINUTE`, avec `FROZEN_CLOCK` (`0x7FFFFFFF`) quand l'horloge est gelée | `Game.Can('clock')` |
-| Heure | `SET_CLOCK_TIME(heure, minute, seconde, false)` | `Game.Can('clock')` |
-| Date | `SET_CLOCK_DATE(jour, mois - 1, année)` | `Game.Can('clock')` et `config.date` renseignée |
-| Météo | `SET_WEATHER_TYPE(hash, true, true, false, 0.0, false, true)`, seulement si elle change | `Game.Can('weather')` |
+| Donnée | GTA 6 | GTA 5 | Condition |
+| --- | --- | --- | --- |
+| Vitesse ou gel | `_SET_MILLISECONDS_PER_GAME_MINUTE`, avec `FROZEN_CLOCK` (`0x7FFFFFFF`) quand l'horloge est gelée | `NetworkOverrideClockMillisecondsPerGameMinute`, même valeur de gel | `Game.Can('clock')` |
+| Heure | `SET_CLOCK_TIME(heure, minute, seconde, false)` | `NetworkOverrideClockTime` | `Game.Can('clock')` |
+| Date | `SET_CLOCK_DATE(jour, mois - 1, année)` | `SetClockDate` | `Game.Can('clock')` et `config.date` renseignée |
+| Météo | `SET_WEATHER_TYPE(hash, true, true, false, 0.0, false, true)` | `SetWeatherTypeNowPersist(nom)` | `Game.Can('weather')`, seulement si elle change |
 
-Entre deux synchronisations, l'horloge du jeu avance seule à la vitesse reçue. `clock` est confirmé en jeu ; `weather` est une piste non testée.
+Entre deux synchronisations, l'horloge du jeu avance seule à la vitesse reçue. Sur GTA 6, `clock` est confirmé en jeu et `weather` est une piste non testée ; sur GTA 5, les deux sont confirmés.
 
 ## Configuration {#configuration}
 
@@ -74,7 +74,9 @@ ViceCountry.Config.World = {
 
 ## Météos {#meteos}
 
-`data/weather.lua` liste les quatorze types rencontrés dans les scripts du jeu. Cinq sont nommés ; les autres n'ont qu'un hash et apparaissent dans le menu Staff comme « Inconnue 0x… », à identifier en jeu.
+La liste des météos dépend du jeu : `Target.Data('Weather')` lit `data/gta5.lua` sur GTA 5 et `data/weather.lua` sur GTA 6. Le serveur et le client utilisent la même liste ; un nom absent est refusé (`unknown_weather`).
+
+**GTA 6** : `data/weather.lua` liste les quatorze types rencontrés dans les scripts du jeu. Cinq sont nommés ; les autres n'ont qu'un hash et apparaissent dans le menu Staff comme « Inconnue 0x… », à identifier en jeu.
 
 | Nom | Hash |
 | --- | --- |
@@ -83,6 +85,8 @@ ViceCountry.Config.World = {
 | `OVERCAST` | `0xBB898D2D` |
 | `HURRICANE` | `0x320D0951` |
 | `THUNDERSTORM` | `0x7C1C4A13` |
+
+**GTA 5** : `data/gta5.lua` liste les quinze météos du jeu, appliquées par leur nom : `EXTRASUNNY`, `CLEAR`, `NEUTRAL`, `SMOG`, `FOGGY`, `OVERCAST`, `CLOUDS`, `CLEARING`, `RAIN`, `THUNDER`, `SNOW`, `BLIZZARD`, `SNOWLIGHT`, `XMAS`, `HALLOWEEN`.
 
 ## Commandes et menu {#commandes}
 
