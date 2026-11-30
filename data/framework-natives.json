@@ -1,0 +1,377 @@
+{
+  "supports": {
+    "invincible": "confirmed",
+    "wanted": "confirmed",
+    "clock": "confirmed",
+    "teleport": "confirmed",
+    "visibility": "confirmed",
+    "collision": "confirmed",
+    "heading": "lead",
+    "modelLoading": "lead",
+    "playerModel": "lead",
+    "freeze": "lead",
+    "weather": "lead",
+    "ground": "lead",
+    "entityCreation": "blocked",
+    "fade": "missing",
+    "revive": "missing",
+    "session": "missing"
+  },
+  "natives": [
+    {
+      "lua": "Game.Entity.Exists",
+      "native": "DOES_ENTITY_EXIST",
+      "hash": "0xD1F0E9882BD42914",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Existence d’une entité"
+    },
+    {
+      "lua": "Game.Entity.GetCoords",
+      "native": "GET_ENTITY_COORDS",
+      "hash": "0x6C660BB25792A0F9",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Position d’une entité"
+    },
+    {
+      "lua": "Game.Entity.GetHeading",
+      "native": "GET_ENTITY_HEADING",
+      "hash": "0x91D0AAF83DCF226A",
+      "file": "vc_core/game/entity.lua",
+      "support": "heading",
+      "role": "Cap, converti de radians en degrés"
+    },
+    {
+      "lua": "Game.Entity.GetHealth",
+      "native": "GET_ENTITY_HEALTH",
+      "hash": "0x158C3F087DC97878",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Points de vie"
+    },
+    {
+      "lua": "Game.Entity.GetSpeed",
+      "native": "GET_ENTITY_SPEED",
+      "hash": "0x5ACC207E04945AEF",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Vitesse"
+    },
+    {
+      "lua": "Game.Entity.IsPed",
+      "native": "IS_ENTITY_A_PED",
+      "hash": "0xD225B15A307E896E",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Type d’entité"
+    },
+    {
+      "lua": "Game.Entity.IsVehicle",
+      "native": "IS_ENTITY_A_VEHICLE",
+      "hash": "0xA03313B33C26950B",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Type d’entité"
+    },
+    {
+      "lua": "Game.Entity.IsDead",
+      "native": "IS_ENTITY_DEAD",
+      "hash": "0x18AFB44582A4E077",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "État de l’entité"
+    },
+    {
+      "lua": "Game.Entity.SetCoords",
+      "native": "SET_ENTITY_COORDS",
+      "hash": "0xF9F5FD94F97BC258",
+      "file": "vc_core/game/entity.lua",
+      "support": "teleport",
+      "role": "Téléportation : (entity, vec3, false, false, false, false, -1.0)"
+    },
+    {
+      "lua": "Game.Entity.SetHeading",
+      "native": "SET_ENTITY_HEADING",
+      "hash": "0xBA3B9AE430D463F9",
+      "file": "vc_core/game/entity.lua",
+      "support": "heading",
+      "role": "Cap en radians"
+    },
+    {
+      "lua": "Game.Entity.SetRotation",
+      "native": "SET_ENTITY_ROTATION",
+      "hash": "0x0121BBE16337CEB2",
+      "file": "vc_core/game/entity.lua",
+      "support": null,
+      "role": "Rotation, ordre 2"
+    },
+    {
+      "lua": "Game.Entity.SetInvincible",
+      "native": "SET_ENTITY_INVINCIBLE",
+      "hash": "0x3BD903475A3C78C9",
+      "file": "vc_core/game/entity.lua",
+      "support": "invincible",
+      "role": "Protection pendant le spawn"
+    },
+    {
+      "lua": "Game.Entity.Freeze",
+      "native": "FREEZE_ENTITY_POSITION",
+      "hash": "0x294E68AB82610485",
+      "file": "vc_core/game/entity.lua",
+      "support": "freeze",
+      "role": "Figer une entité"
+    },
+    {
+      "lua": "Game.Entity.SetVisible",
+      "native": "SET_ENTITY_VISIBLE",
+      "hash": "0x37B27ED0E86B4B03",
+      "file": "vc_core/game/entity.lua",
+      "support": "visibility",
+      "role": "Visibilité"
+    },
+    {
+      "lua": "Game.Entity.SetCollision",
+      "native": "SET_ENTITY_COLLISION",
+      "hash": "0xF6BAC47309907DF6",
+      "file": "vc_core/game/entity.lua",
+      "support": "collision",
+      "role": "Collisions : (entity, state, false, false)"
+    },
+    {
+      "lua": "Game.Player.Ped",
+      "native": "PLAYER_PED_ID",
+      "hash": "0x6471F11FF69D8A77",
+      "file": "vc_core/game/player.lua",
+      "support": null,
+      "role": "Ped du joueur local"
+    },
+    {
+      "lua": "Game.Player.Index",
+      "native": "GET_PLAYER_INDEX",
+      "hash": "0x26A8372BB81C7A4F",
+      "file": "vc_core/game/player.lua",
+      "support": "playerModel",
+      "role": "Index du joueur, requis par SET_PLAYER_MODEL"
+    },
+    {
+      "lua": "Game.Player.SetModel",
+      "native": "SET_PLAYER_MODEL",
+      "hash": "0x895CEAF912BFC7FF",
+      "file": "vc_core/game/player.lua",
+      "support": "playerModel",
+      "role": "Changer de modèle : (index, clé 64 bits, false)"
+    },
+    {
+      "lua": "Game.Player.GetWantedLevel",
+      "native": "GET_PLAYER_WANTED_LEVEL",
+      "hash": "0xF6740262543ACD06",
+      "file": "vc_core/game/player.lua",
+      "support": "wanted",
+      "role": "Niveau de recherche"
+    },
+    {
+      "lua": "Game.Player.SetWantedLevel",
+      "native": "VI_RAISE_PLAYER_WANTED_LEVEL",
+      "hash": "0x88C97E5E37D82C5F",
+      "file": "vc_core/game/player.lua",
+      "support": "wanted",
+      "role": "Monte le niveau ; ne le baisse jamais"
+    },
+    {
+      "lua": "Game.Player.SetWantedLevel",
+      "native": "CLEAR_PLAYER_WANTED_LEVEL",
+      "hash": "0x6D738559B1B46693",
+      "file": "vc_core/game/player.lua",
+      "support": "wanted",
+      "role": "Efface les étoiles"
+    },
+    {
+      "lua": "Game.Player.SetMaxWantedLevel",
+      "native": "SET_MAX_WANTED_LEVEL",
+      "hash": "0x11DC91E6D75B42D3",
+      "file": "vc_core/game/player.lua",
+      "support": "wanted",
+      "role": "0 désactive la police"
+    },
+    {
+      "lua": "Game.Streaming.RequestModel",
+      "native": "REQUEST_MODEL",
+      "hash": "0x9DB903CF05D701C5",
+      "file": "vc_core/game/streaming.lua",
+      "support": "modelLoading",
+      "role": "Chargement d’un modèle : (clé, false)"
+    },
+    {
+      "lua": "Game.Streaming.HasModelLoaded",
+      "native": "HAS_MODEL_LOADED",
+      "hash": "0x622A2E49ED7C4747",
+      "file": "vc_core/game/streaming.lua",
+      "support": "modelLoading",
+      "role": "Modèle chargé"
+    },
+    {
+      "lua": "Game.Streaming.IsModelValid",
+      "native": "IS_MODEL_VALID",
+      "hash": "0xF848F103C6D37271",
+      "file": "vc_core/game/streaming.lua",
+      "support": "modelLoading",
+      "role": "Clé de modèle connue du jeu"
+    },
+    {
+      "lua": "Game.Streaming.ReleaseModel",
+      "native": "SET_MODEL_AS_NO_LONGER_NEEDED",
+      "hash": "0xD742B065B5269106",
+      "file": "vc_core/game/streaming.lua",
+      "support": "modelLoading",
+      "role": "Libération, aussi par __close"
+    },
+    {
+      "lua": "Game.World.SetClock",
+      "native": "SET_CLOCK_TIME",
+      "hash": "0x04D21127C5AD3A60",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Heure : (h, m, s, false)"
+    },
+    {
+      "lua": "Game.World.SetDate",
+      "native": "SET_CLOCK_DATE",
+      "hash": "0xA9D6BE1DFD52CF6D",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Date, mois à partir de 0"
+    },
+    {
+      "lua": "Game.World.GetClock",
+      "native": "GET_CLOCK_HOURS",
+      "hash": "0x3D4E6E6637D30DF7",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Heure courante"
+    },
+    {
+      "lua": "Game.World.GetClock",
+      "native": "GET_CLOCK_MINUTES",
+      "hash": "0x47DC2440B1E9DDCE",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Minute courante"
+    },
+    {
+      "lua": "Game.World.GetClock",
+      "native": "GET_CLOCK_SECONDS",
+      "hash": "0x9D4A0F7F49EFE541",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Seconde courante"
+    },
+    {
+      "lua": "Game.World.SetMsPerGameMinute",
+      "native": "_SET_MILLISECONDS_PER_GAME_MINUTE",
+      "hash": "0xB7253097FB1124C7",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Vitesse de l’horloge ; 0x7FFFFFFF la gèle"
+    },
+    {
+      "lua": "Game.World.GetMsPerGameMinute",
+      "native": "GET_MILLISECONDS_PER_GAME_MINUTE",
+      "hash": "0x9AFE13AD1B3472ED",
+      "file": "vc_core/game/world.lua",
+      "support": "clock",
+      "role": "Vitesse de l’horloge"
+    },
+    {
+      "lua": "Game.World.SetWeather",
+      "native": "SET_WEATHER_TYPE",
+      "hash": "0x01F6A4A5A6E8B0E5",
+      "file": "vc_core/game/world.lua",
+      "support": "weather",
+      "role": "Météo : (hash, true, true, false, 0.0, false, true)"
+    },
+    {
+      "lua": "Game.World.GroundZ",
+      "native": "REQUEST_COLLISION_AT_COORD",
+      "hash": "0x9D5FCC36F5C8DF0E",
+      "file": "vc_core/game/world.lua",
+      "support": "ground",
+      "role": "Charge les collisions avant la sonde"
+    },
+    {
+      "lua": "Game.World.GroundZ",
+      "native": "GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD",
+      "hash": "0x9CE61954D5D63565",
+      "file": "vc_core/game/world.lua",
+      "support": "ground",
+      "role": "Hauteur du sol"
+    }
+  ],
+  "runtime": [
+    {
+      "name": "CreateThread, Wait, Citizen.Await, promise",
+      "resource": "vc_core",
+      "role": "Threads coopératifs, attentes et promesses"
+    },
+    {
+      "name": "Citizen.InvokeNative, ResultAsInteger, ResultAsFloat, ResultAsVector, ReturnResultAnyway, PointerValue*",
+      "resource": "vc_core/game",
+      "role": "Appel des natives par hash et lecture des retours"
+    },
+    {
+      "name": "RegisterNetEvent, TriggerServerEvent, TriggerClientEvent",
+      "resource": "vc_core",
+      "role": "Événements réseau"
+    },
+    {
+      "name": "Player(src).state, LocalPlayer.state",
+      "resource": "vc_core",
+      "role": "State bags : rang, personnage, présence dans le monde"
+    },
+    {
+      "name": "RegisterNUICallback, SendNUIMessage, SetNuiFocus, SetNuiFocusKeepInput",
+      "resource": "vc_core, vc_ui",
+      "role": "Interface NUI : callbacks dans le core, natives dans le pont"
+    },
+    {
+      "name": "RegisterCommand, RegisterKeyMapping",
+      "resource": "vc_core",
+      "role": "Commandes et touches"
+    },
+    {
+      "name": "GetConvar, IsDuplicityVersion, GetCurrentResourceName",
+      "resource": "vc_core",
+      "role": "Configuration et contexte"
+    },
+    {
+      "name": "playerConnecting (deferrals), playerJoining, playerDropped, GetPlayerIdentifiers, GetPlayerName, DropPlayer, GetPlayers, GetNumPlayerIndices",
+      "resource": "vc_core",
+      "role": "Cycle de vie des joueurs côté serveur"
+    },
+    {
+      "name": "GetPlayerPed, GetEntityCoords, GetEntityHeading",
+      "resource": "vc_core (serveur)",
+      "role": "Position du joueur côté serveur, pour les distances et les sauvegardes"
+    },
+    {
+      "name": "IsPlayerAceAllowed",
+      "resource": "vc_core",
+      "role": "Permissions par ACE"
+    },
+    {
+      "name": "json, msgpack",
+      "resource": "vc_core",
+      "role": "Sérialisation : base de données et transferts découpés"
+    },
+    {
+      "name": "MySQL (oxmysql)",
+      "resource": "vc_core",
+      "role": "Accès à la base de données"
+    },
+    {
+      "name": "ShutdownLoadingScreenNui",
+      "resource": "vc_core",
+      "role": "Fin de l’écran de chargement après le spawn"
+    }
+  ]
+}
